@@ -2,7 +2,7 @@
 (async()=>{
 const $=s=>document.querySelector(s),view=$("#view"),home=$("#home");
 let D;
-try{D=window.COURSE||await(await fetch("course.json?v=6")).json()}catch(e){$("#homeRest").innerHTML='<div class="wrap band"><p>The units did not load. Check your connection and refresh the page.</p></div>';return}
+try{D=window.COURSE||await(await fetch("course.json?v=7")).json()}catch(e){$("#homeRest").innerHTML='<div class="wrap band"><p>The units did not load. Check your connection and refresh the page.</p></div>';return}
 const img=n=>window.IMGS?.[n]||`img/${n}.webp`;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
