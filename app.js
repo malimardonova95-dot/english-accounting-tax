@@ -2,7 +2,7 @@
 (async()=>{
 const $=s=>document.querySelector(s),view=$("#view"),home=$("#home");
 let D;
-try{D=window.COURSE||await(await fetch("course.json?v=10")).json()}catch(e){$("#homeRest").innerHTML='<div class="wrap band"><p>The units did not load. Check your connection and refresh the page.</p></div>';return}
+try{D=window.COURSE||await(await fetch("course.json?v=11")).json()}catch(e){$("#homeRest").innerHTML='<div class="wrap band"><p>The units did not load. Check your connection and refresh the page.</p></div>';return}
 const img=n=>window.IMGS?.[n]||`img/${n}.webp`;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
@@ -75,7 +75,7 @@ const mask=(d,t)=>d.replace(new RegExp(clean(t).replace(/[.*+?^${}()|[\]\\]/g,"\
 const canTalk="speechSynthesis" in window;
 const SP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>';
 const say=w=>canTalk?btn("say",SP+'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',"ic",w,`aria-label="Listen: ${esc(w)}"`):"";
-const speak=(v,r=.9)=>{if(!canTalk)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang="en-GB";u.rate=r;speechSynthesis.speak(u)};
+const speak=(v,r=.9)=>{if(!canTalk)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v.replace(/ \/ /g,", "));u.lang="en-GB";u.rate=r;speechSynthesis.speak(u)};
 let ac;const tone=(...f)=>{if(P.mute)return;try{ac=ac||new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=h;o.type="triangle";g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch(e){}};
 const good=()=>tone(523,784),wrong=()=>tone(220,165);
 const party=()=>{tone(523,659,784,1047);if(calm)return;for(let i=0;i<46;i++){const e=document.createElement("i");e.className="cf";e.style.cssText=`left:${Math.random()*100}vw;background:${["#ffc83d","#c9253c","#0b7f86","#1746a2"][i%4]}`;document.body.append(e);e.animate([{transform:"translateY(-20px)"},{transform:`translate(${Math.random()*160-80}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1500+Math.random()*1500,easing:"ease-in"}).onfinish=()=>e.remove()}};
@@ -184,12 +184,14 @@ const bookQ=i=>D[i].test.map(q=>({q:q[0],r:q[1],o:mix(q.slice(1)),w:ALL.find(t=>
 const newQuiz=(k,t)=>{const u=typeof t=="number"?[t]:D.map((_,i)=>i).filter(i=>t=="all"||(i<12)==(t=="s1"));return{k,t,i:0,qs:(k=="terms"?mix(pool(t)).map(autoQ):mix(u.flatMap(bookQ))).slice(0,typeof t=="number"?10:20)}};
 const nextDrop=g=>{g.w=g.q[g.n++%g.q.length];g.o=mix([g.w[0],...mix(uniq(ALL.filter(x=>x[0]!=g.w[0]&&x[1]!=g.w[1]&&(typeof g.t!="number"||x[3]==g.t)))).slice(0,3).map(x=>x[0])]);g.y=0};
 const dropLost=()=>{const g=S.rain;g.lives--;g.bad.push(g.w);P.miss[g.w[0]]=(P.miss[g.w[0]]||0)+1;wrong();if(g.lives<1){setg("rain",g.score);xp(g.score*3)}else nextDrop(g);draw()};
-const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[-\s]+/g," ").trim();
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[-\/\s]+/g," ").trim();
+// Qidiruv: ö, ş, ç, ğ harflari o‘, sh, ch, g‘ (yoki apostrofsiz) yozilsa ham topiladi
+const plain=s=>norm(s).replace(/[ʻʼ']/g,"").replace(/ö/g,"o").replace(/ş/g,"sh").replace(/ç/g,"ch").replace(/ğ/g,"g");
 
 /* ================= ÇIZIŞ ================= */
 let tick=null,raf=0;
 function sims(){document.querySelectorAll("[data-sim]").forEach(e=>{const o=e.querySelector(":focus")?.dataset.v;e.innerHTML=simHtml();if(o)e.querySelector(`[data-act=tx][data-v="${o}"]`)?.focus()})}
-function found(){const e=$("#found");if(!e)return;const f=norm(S.find),r=ALL.filter(w=>!f||norm(w[0]).includes(f)||norm(w[1]).includes(f)).sort((a,b)=>a[0].localeCompare(b[0]));e.innerHTML=`<p class="soft" style="margin:14px 0">${r.length} found</p>`+r.slice(0,f?80:40).map(x=>`<div class="term"><div><b>${esc(x[0])}</b> <span class="uz" lang="uz">${esc(x[1])}</span><p>${esc(cap(x[2]))}. <a class="small" href="#unit-${x[3]+1}">Unit ${x[3]+1}</a></p></div>${say(clean(x[0]))}</div>`).join("")+(r.length>(f?80:40)?'<p class="note">Type a term to see the rest.</p>':"")}
+function found(){const e=$("#found");if(!e)return;const f=plain(S.find),r=ALL.filter(w=>!f||plain(w[0]).includes(f)||plain(w[1]).includes(f)).sort((a,b)=>a[0].localeCompare(b[0]));e.innerHTML=`<p class="soft" style="margin:14px 0">${r.length} found</p>`+r.slice(0,f?80:40).map(x=>`<div class="term"><div><b>${esc(x[0])}</b> <span class="uz" lang="uz">${esc(x[1])}</span><p>${esc(cap(x[2]))}. <a class="small" href="#unit-${x[3]+1}">Unit ${x[3]+1}</a></p></div>${say(clean(x[0]))}</div>`).join("")+(r.length>(f?80:40)?'<p class="note">Type a term to see the rest.</p>':"")}
 function draw(){const r=location.hash.slice(1)||"home",m=r.match(/^unit-(\d+)$/),fm=r.match(/^film-(\d+)$/),pm=r.match(/^ppt-(\d+)$/),f=pm?()=>V.ppt(+pm[1]):m?()=>V.unit(+m[1]):fm?()=>V.film(+fm[1]):r!="unit"&&r!="film"&&r!="ppt"&&Object.hasOwn(V,r)?V[r]:null;
 clearInterval(tick);cancelAnimationFrame(raf);home.hidden=!!f;view.hidden=!f;
 if(f)view.innerHTML=`<div class="wrap" style="padding-bottom:48px">${f()}</div>`;else $("#homeRest").innerHTML=homeHtml();
